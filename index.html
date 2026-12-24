@@ -28,7 +28,7 @@ function oval(x,y,rx,ry,color){
     box(x-r,y+i,2*r+1,1,color)
   }
 }
-const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!'
+const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!:'
 const letters=[
  '0e11111f111111','1e11111e11111e','0f10101010100f','1e11111111111e',
  '1f10101e10101f','1f10101e101010','0f10101711110f','1111111f111111',
@@ -38,7 +38,7 @@ const letters=[
  '1111111111110e','11111111110a04','11111115151b11','11110a040a1111',
  '11110a04040404','1f01020408101f','0e11131519110e','040c040404040e',
  '0e11010204081f','1e01010e01011e','02060a121f0202','1f10101e01011e',
- '0e10101e11110e','1f010204080808','0e11110e11110e','0e11110f01010e','04040404040004'
+ '0e10101e11110e','1f010204080808','0e11110e11110e','0e11110f01010e','04040404040004','00040400040400'
 ]
 function label(str,x,y,color=cream,s=1,pad=0,gap=0){
   x=round(x-((str.length*6-1)*s+(str.length-1)*gap)/2)
@@ -231,7 +231,7 @@ function log(x,y,width){
   box(left+11,y-6,4,2,'#89cf33')
 }
 let time=0,score=0,best=0,state='ready',paused=false,sound=true
-let elapsed=0,offset=0,audio
+let elapsed=0,offset=0,run=0,audio
 try{best=Number(localStorage.cluckBest)||0}catch{}
 function tone(a,b,duration){
   if(!sound||!window.AudioContext)return
@@ -255,7 +255,7 @@ function jump(){
   if(paused){paused=false;return}
   if(state==='lost' && elapsed>.5){
     state='ready'
-    score=time=offset=0
+    score=time=offset=run=0
   }else if(state==='ready'){
     state='jump'
     elapsed=0
@@ -266,6 +266,7 @@ function tick(dt){
   if(paused)return
   time+=dt
   elapsed+=dt
+  if(state==='jump'||state==='scroll'||(state==='ready'&&score))run+=dt
   if(state==='jump'&&elapsed>=flight){
     offset=drift(score+1,time-(elapsed-flight))
     elapsed-=flight
@@ -282,18 +283,23 @@ function tick(dt){
   }
   if(state==='scroll'&&elapsed>=scroll)state='ready'
 }
+function clock(t){
+  return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+}
 function hud(){
   const compact=W<356
-  const size=compact?2:3, y=compact?47:19
+  const size=compact?2:3, y=compact?52:19
   const mid=round(W/2)
   headline('OTTER',mid-11*size-3,y,cream,size)
   headline('HOP',mid+17*size+5,y,gold,size)
-  panel(9,10,66,27)
-  panel(11,12,62,23,'#343453')
+  panel(9,10,66,38)
+  panel(11,12,62,34,'#343453')
   label('SCORE',30,15)
   label('BEST',30,26,gold)
   label(String(score),57,15)
   label(String(best),57,26,gold)
+  label('TIME',28,37)
+  label(clock(run),57,37)
   for(let x of [W-62,W-33]){
     panel(x,10,23,24)
     panel(x+2,12,19,18,'#393654')
