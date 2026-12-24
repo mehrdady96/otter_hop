@@ -2,12 +2,12 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cluck Hop</title>
+<title>Otter Hop</title>
 <style>
 body{margin:0;background:#50cce0;overflow:hidden}
 canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated;touch-action:none;user-select:none}
 </style>
-<canvas aria-label="Cluck Hop. Press Space or tap to jump onto a moving log. P pauses, M toggles sound."></canvas>
+<canvas aria-label="Otter Hop. Press Space or tap to jump onto a moving log. P pauses, M toggles sound."></canvas>
 <script>
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
 const ink='#272139', cream='#fff7d7', gold='#ffce39'
@@ -163,37 +163,47 @@ function resize(){
   distance=Math.min(145,round(W*.31))
   scenery()
 }
-const bird=[
- '          rr rr       ',
- '         rRRrRRrr     ',
- '         rRRRRRRr     ',
- '         rRRRRRr      ',
- '        ########      ',
- '       #wwwwwwww#     ',
- '      #wwwwwwwwww#    ',
- '      #wwwwwwwwww#    ',
- ' ##   #wwwwww#www#    ',
- '#ww###wwwwwww#www###  ',
- '#wwwwwwwwwwww#ww#yyy# ',
- ' #wwwwwwwwwwwwww#oooo#',
- ' #sswwwwwwwwppww####  ',
- '#wwww#####wwwww#Rr    ',
- ' #ww#wwwww#wwww#Rr    ',
- ' #sw#wwwww#wwww#r     ',
- '  #sw#ssw#wwwws#      ',
- '   #ss###wwwss#       ',
- '    ##ssssss##        ',
- '      ######          ',
- '       o  o           ',
- '      oo  oo          '
+const otterSprite=[
+  '             ###',
+  '          ###ooo####',
+  '        ##oohhoooooo##',
+  '       #oohhoooooooooo#',
+  '     ##hooooooooooooooo#',
+  '    #oohooooooooooooooo#',
+  '    #orooooooooooooo##oo#',
+  '    #rroooo##ooooooo#w#o#',
+  '     #ooooo#w#oooooo###o#',
+  '     #roooo###ooooooooow#',
+  '     #rooooooooww###wwww##',
+  '     #ro###wwwww####wwww#',
+  '      #roowwwwwww##wwww###',
+  '      ###wwwwwwwwwwwww##',
+  '       #rrw##wwwwssww#',
+  '       #ooosssssss#########',
+  '      #oooooowwww#lllllllg#',
+  '      #ro#####ww#lgggggggd#',
+  '     #rooooooo#s#ggg#g#gg#',
+  '     #roooohoo#s#gg#ggg#g#',
+  ' ##  #rroooorr##gggg##ggd#',
+  '#oo###rrr#####d#ggg####g#',
+  '#roooorrr#gggggggggggggd#',
+  ' #rrooorrr##############o#',
+  '  ####rroooooohoo# #roooo#',
+  '      ##rrooooooo# #rroor#',
+  '        #########   #####'
 ]
-function chicken(x,y,flying){
-  const colors={'#':ink,r:'#85213a',R:'#fc3e35',w:'#fffef3',s:'#d2d4dd',p:'#ffb59f',y:gold,o:'#f77918'}
-  const scale=W<310?1.5:2
-  bird.forEach((row,j)=>{
-    const bounce=!flying&&j<19&&sin(time*4)>.3?1:0
+const fur={'#':ink,o:'#ff680c',h:'#ff9734',r:'#cf400d',w:'#fff8df',s:'#f6c590',
+           l:'#d8dee6',g:'#9299aa',d:'#54556a'}
+function otter(x,y,flying){
+  const scale=W<310?1.25:1.75
+  const left=round(x-14*scale)
+  const top=round(y-otterSprite.length*scale)
+  otterSprite.forEach((row,j)=>{
+    const bounce=!flying&&j<24&&sin(time*4)>.3?1:0
     for(let i=0;i<row.length;i++){
-      if(row[i]!==' ') box(x+(i-9)*scale,y+(j-22)*scale-bounce,Math.ceil(scale),Math.ceil(scale),colors[row[i]])
+      if(row[i]===' ')continue
+      const px=round(i*scale), py=round(j*scale)
+      box(left+px,top+py-bounce,round((i+1)*scale)-px,round((j+1)*scale)-py,fur[row[i]])
     }
   })
 }
@@ -276,7 +286,7 @@ function hud(){
   const compact=W<356
   const size=compact?2:3, y=compact?47:19
   const mid=round(W/2)
-  headline('CLUCK',mid-11*size-3,y,cream,size)
+  headline('OTTER',mid-11*size-3,y,cream,size)
   headline('HOP',mid+17*size+5,y,gold,size)
   panel(9,10,66,27)
   panel(11,12,62,23,'#343453')
@@ -359,7 +369,7 @@ function render(){
   }else{
     const t=state==='jump'?elapsed/flight:0
     oval(base+t*distance,floor+bob+2,10,2,'#29192b77')
-    chicken(base+t*distance,floor+bob-4*peak*t*(1-t),t>0)
+    otter(base+t*distance,floor+bob-4*peak*t*(1-t),t>0)
   }
   hud()
 }
