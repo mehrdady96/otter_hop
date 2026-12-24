@@ -148,9 +148,13 @@ function scenery(){
     }
   }
   backdrop=document.createElement('canvas')
-  backdrop.width=W
+  backdrop.width=W*2
   backdrop.height=H
-  backdrop.getContext('2d').drawImage(canvas,0,0)
+  const scene=backdrop.getContext('2d')
+  scene.drawImage(canvas,0,0)
+  scene.translate(backdrop.width,0)
+  scene.scale(-1,1)
+  scene.drawImage(canvas,0,0)
 }
 function resize(){
   const ratio=canvas.clientWidth/canvas.clientHeight
@@ -328,7 +332,11 @@ function hud(){
   }
 }
 function render(){
-  ctx.drawImage(backdrop,0,0)
+  const sliding=state==='scroll'
+  const shift=sliding?(1-elapsed/scroll)**2:0
+  const sceneryOffset=round((score-shift)*distance*.4)%backdrop.width
+  ctx.drawImage(backdrop,-sceneryOffset,0)
+  if(sceneryOffset>W)ctx.drawImage(backdrop,backdrop.width-sceneryOffset,0)
   for(let i=0;i<45;i++){
     const x=(i*193+time*5)%W, y=water+5+(i*43)%round((H-water)*.77)
     if(sin(time*3+i*7)>.36){
@@ -336,8 +344,6 @@ function render(){
       if(i%3===0)box(x+2,y-2,1,5,'#cffff7')
     }
   }
-  const sliding=state==='scroll'
-  const shift=sliding?(1-elapsed/scroll)**2:0
   const base=start+shift*distance
   const bob=sin(time*3)*1.5
   if(sliding)log(base-distance,floor+bob,width(score-1))
