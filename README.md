@@ -17,7 +17,8 @@ That's how Cluck Hop became **Otter Hop**.
 1. Watch the next log and the yellow arrow. The arrow marks where you'll land.
 2. Press **Space** or **tap the screen** to jump. Aim for the log to reach the arrow just as you land.
 3. Earn one point for every successful landing. If you hit the water, your run ends. The timer under your score shows how long the run has lasted: it starts with your first jump, stops while paused, and freezes when you splash.
-4. Press **Space** or tap to try again and beat your score.
+4. Some logs are rotten. Jump off within 3 seconds of landing on one, or it sinks and your run ends.
+5. Press **Space** or tap to try again and beat your score.
 
 ## Run locally
 

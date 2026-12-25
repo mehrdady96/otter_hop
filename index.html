@@ -266,6 +266,7 @@ function log(x,y,width,rotten=false){
 }
 let time=0,score=0,best=0,state='ready',paused=false,sound=true
 let elapsed=0,offset=0,run=0,audio
+let decay=[],sunk=false
 try{best=Number(localStorage.cluckBest)||0}catch{}
 function tone(a,b,duration){
   if(!sound||!window.AudioContext)return
@@ -280,16 +281,25 @@ function tone(a,b,duration){
   wave.start()
   wave.stop(audio.currentTime+duration)
 }
-const flight=.52, scroll=.28
+const flight=.52, scroll=.28, rotChance=.25, rotLimit=3
 function width(n){return Math.min(round(distance*.55),Math.max(42,68-n*2))}
 function drift(n,t){
   return distance*.365*sin(t*(1.42+Math.min(n*.065,1.35))+n*2.36-3.12)
+}
+function rotten(n){
+  return n>0&&(decay[n]??=Math.random()<rotChance)
+}
+function splash(){
+  state='lost'
+  tone(230,45,.34)
 }
 function jump(){
   if(paused){paused=false;return}
   if(state==='lost' && elapsed>.5){
     state='ready'
     score=time=offset=run=0
+    decay=[]
+    sunk=false
   }else if(state==='ready'){
     state='jump'
     elapsed=0
@@ -310,12 +320,14 @@ function tick(dt){
       score++
       best=Math.max(best,score)
       try{localStorage.cluckBest=best}catch{}
-    }else{
-      state='lost'
-      tone(230,45,.34)
-    }
+    }else splash()
   }
   if(state==='scroll'&&elapsed>=scroll)state='ready'
+  if(state==='ready'&&rotten(score)&&elapsed>=rotLimit){
+    sunk=true
+    elapsed=0
+    splash()
+  }
 }
 function clock(t){
   return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
@@ -382,13 +394,13 @@ function render(){
   }
   const base=start+shift*distance
   const bob=sin(time*3)*1.5
-  if(sliding)log(base-distance,floor+bob,width(score-1))
-  log(base+offset*shift,floor+bob,width(score))
+  if(sliding)log(base-distance,floor+bob,width(score-1),rotten(score-1))
+  if(!sunk)log(base+offset*shift,floor+bob,width(score),rotten(score))
   let right=base+offset*shift+width(score)/2
   for(let i=1;base+i*distance<W+distance;i++){
     const size=width(score+i)
     const center=Math.max(right+size/2+3,base+i*distance+drift(score+i,time))
-    log(center,floor+sin(time*3+i)*1.5,size)
+    log(center,floor+sin(time*3+i)*1.5,size,rotten(score+i))
     right=center+size/2
   }
   const peak=Math.min(54,distance*.47)
@@ -402,12 +414,13 @@ function render(){
     for(let j=0;j<5;j++)box(start+distance-4+j,floor-9+j,9-j*2,1,gold)
   }
   if(state==='lost'){
+    const x=sunk?start:start+distance
     for(let i=-8;i<=8;i++){
       const t=Math.min(1,elapsed*1.8)
-      box(start+distance+i*t*5,floor+10-(26+i%3*7)*4*t*(1-t),3,4,cream)
+      box(x+i*t*5,floor+10-(26+i%3*7)*4*t*(1-t),3,4,cream)
     }
-    oval(start+distance,floor+12,17,3,'#b9ffff')
-    oval(start+distance,floor+12,13,2,'#16b7cb')
+    oval(x,floor+12,17,3,'#b9ffff')
+    oval(x,floor+12,13,2,'#16b7cb')
   }else{
     const t=state==='jump'?elapsed/flight:0
     oval(base+t*distance,floor+bob+2,10,2,'#29192b77')
