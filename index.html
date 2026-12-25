@@ -211,11 +211,41 @@ function otter(x,y,flying){
     }
   })
 }
-function log(x,y,width){
+function rottenBark(left,y,width){
+  panel(left+2,y+2,width-4,11,'#53503b')
+  box(left+3,y+2,width-11,5,'#77734c')
+  box(left+4,y+2,width-13,1,'#93865d')
+  for(let i=0;i<width-18;i+=13){
+    box(left+4+i,y+7,7,2,'#373429')
+    box(left+6+i,y+9,4,2,'#403b2b')
+    box(left+3+i,y+11,7,1,'#6f753f')
+  }
+  const split=left+round(width*.48)
+  box(split,y+1,4,3,ink)
+  box(split-2,y+3,4,3,ink)
+  box(split-1,y+6,5,2,ink)
+  box(split+2,y+8,2,4,ink)
+  box(split+4,y+8,1,3,'#a29569')
+  const end=left+width-6
+  oval(end,y+7,6,7,ink)
+  oval(end,y+7,4,5,'#9b905f')
+  oval(end,y+7,3,4,'#514b35')
+  oval(end,y+7,1,3,'#343127')
+  box(end+1,y+7,4,1,ink)
+  box(left+5,y,11,3,'#4a5a39')
+  box(left+7,y-1,6,2,'#879c53')
+  box(left+8,y-4,2,5,'#c6aa78')
+  panel(left+5,y-6,8,4,'#a99465')
+  box(left+7,y-6,3,1,'#d5ba84')
+  box(left+15,y-2,1,3,'#c6aa78')
+  box(left+13,y-4,5,2,'#a99465')
+}
+function log(x,y,width,rotten=false){
   const left=x-width/2
   oval(x,y+14,width/2+4,4,'#086990aa')
   box(left-5,y+14,width+10,1,'#c2ffef')
   panel(left,y,width,15,ink)
+  if(rotten){rottenBark(left,y,width);return}
   panel(left+2,y+2,width-4,11,'#8f4227')
   box(left+3,y+2,width-11,6,'#db7931')
   box(left+4,y+2,width-13,2,'#ffbc51')
